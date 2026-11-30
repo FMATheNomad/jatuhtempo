@@ -181,3 +181,30 @@ class TestPlatformRateService:
         platforms = [r.platform for r in rates]
         assert "A" in platforms
         assert "B" in platforms
+import pytest
+from unittest.mock import patch, MagicMock
+
+# Mock polar_sdk before importing
+with patch.dict('sys.modules', {'polar_sdk': MagicMock()}):
+    from app.services.polar_service import handle_polar_webhook, polar
+
+@pytest.mark.asyncio
+async def test_polar_webhook_handling():
+    # Mock webhook data
+    mock_data = {
+        "event": "payment.success",
+        "transaction_id": "POLAR123456",
+        "amount": 150000,
+        "currency": "IDR",
+        "user_id": "user_123"
+    }
+    
+    # Test successful handling
+    result = await handle_polar_webhook(mock_data)
+    assert result["status"] == "success"
+    assert result["event"] == "payment.success"
+    
+    # Test error handling when polar is not active
+    with patch('app.services.polar_service.POLAR_SH_ACTIVE', False):
+        with pytest.raises(Exception, match="Polar.sh integration is not active"):
+            await handle_polar_webhook(mock_data)

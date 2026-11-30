@@ -66,3 +66,5 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+POLAR_SH_WEBHOOK_URL = "https://api.jatuhtempo.com/webhook/polar"
+POLAR_SH_ACTIVE = True
