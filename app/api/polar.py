@@ -104,3 +104,16 @@ async def polar_webhook(request: Request):
                 logger.info(f"Order refunded, user downgraded: {user.id}")
 
     return {"ok": True}
+from fastapi import APIRouter, HTTPException
+from app.core.config import POLAR_SH_WEBHOOK_URL
+from app.services.polar_service import handle_polar_webhook
+
+router = APIRouter()
+
+@router.post("/webhook/polar")
+async def polar_webhook():
+    try:
+        await handle_polar_webhook()
+        return {"status": "success"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
